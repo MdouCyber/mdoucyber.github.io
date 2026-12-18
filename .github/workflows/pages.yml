@@ -18,9 +18,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - name: Test the site
+        run: node --test
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build for the real site address
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node tools/build.js _site "$SITE_URL"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
