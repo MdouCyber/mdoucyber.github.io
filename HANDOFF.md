@@ -7,9 +7,9 @@ This note is for continuing the site in another coding assistant (including Clau
 - A dependency-free, static corporate website is implemented.
 - The project has its own nested Git repository on branch `main`.
 - The first commit is `3698313` (`Prepare HANANA VISION site for GitHub Pages`).
-- Repository: https://github.com/MahamadYoussoufDjibrine/MahamadYoussoufDjibrine.github.io
+- Repository: https://github.com/MdouCyber/mdoucyber.github.io
 - GitHub Pages files are prepared, including a workflow at `.github/workflows/pages.yml` and physical index files for all 15 locale/page routes.
-- Site address: https://mahamadyoussoufdjibrine.github.io/ (GitHub account confirmed by the owner's sign-in on 2026-12-18).
+- Site address: https://mdoucyber.github.io/ (repository created by the owner under the MdouCyber account).
 
 ## Files and structure
 

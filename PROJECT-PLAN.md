@@ -50,4 +50,4 @@ Possible later: confirmed project profiles.
 
 ## 7. Deployment
 
-Published with GitHub Pages at https://mahamadyoussoufdjibrine.github.io/ on every push to `main`. Details are in `HANDOFF.md`. To undo a bad release, revert the commit and push; the previous version is rebuilt.
+Published with GitHub Pages at https://mdoucyber.github.io/ on every push to `main`. Details are in `HANDOFF.md`. To undo a bad release, revert the commit and push; the previous version is rebuilt.

@@ -1,5 +1,5 @@
 // Public address of the site. To change it: node tools/build.js . https://new-address
-const SITE_URL='https://mahamadyoussoufdjibrine.github.io';
+const SITE_URL='https://mdoucyber.github.io';
 // Formspree form id (the part after formspree.io/f/). It is public, not a password.
 // While empty, the contact form opens the visitor's email application instead.
 const FORM_ID='';
