@@ -10,6 +10,7 @@ This note is for continuing the site in another coding assistant (including Clau
 - Repository: https://github.com/MdouCyber/mdoucyber.github.io
 - GitHub Pages files are prepared, including a workflow at `.github/workflows/pages.yml` and physical index files for all 15 locale/page routes.
 - Site address: https://mdoucyber.github.io/ (repository created by the owner under the MdouCyber account).
+- Live since 2026-12-20. In the repository settings, Pages → Source must stay on "GitHub Actions"; "Deploy from a branch" would publish internal files and skip the tests.
 
 ## Files and structure
 
