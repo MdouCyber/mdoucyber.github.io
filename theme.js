@@ -7,9 +7,8 @@
   function save(v){try{localStorage.setItem(KEY,v)}catch(e){}}
   function preferred(){return saved()||(media&&media.matches?'dark':'light')}
   function show(){
-    var dark=root.dataset.theme==='dark',button=document.querySelector('.theme-toggle'),meta=document.querySelector('meta[name="theme-color"]');
+    var dark=root.dataset.theme==='dark',button=document.querySelector('.theme-toggle');
     if(button)button.setAttribute('aria-pressed',String(dark));
-    if(meta)meta.content=dark?'#0b1120':'#f7f8fb';
   }
   function apply(theme){root.dataset.theme=theme;show()}
   apply(preferred());

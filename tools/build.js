@@ -7,8 +7,7 @@ const vm=require('node:vm');
 
 const ROOT=path.join(__dirname,'..');
 const LOCALES=['fr','en','ar'];
-const PAGES=['home','about','services','projects','contact'];
-const ASSETS=['styles.css','theme.js','favicon.png','images','.nojekyll'];
+const ASSETS=['styles.css','settings.js','theme.js','fonts','favicon.png','images','.nojekyll'];
 const fail=message=>{console.error(message);process.exit(1)};
 const read=file=>fs.readFileSync(path.join(ROOT,file),'utf8').replace(/\r\n/g,'\n');
 
@@ -26,6 +25,7 @@ const current=script.match(/^const SITE_URL='([^']+)';/m)[1];
 const address=siteAddress(process.argv[3]||current);
 const withAddress=text=>text.replaceAll(current,address);
 const template=read('index.html');
+const settings=read('settings.js');
 
 function write(file,text){
   const target=path.join(out,file);
@@ -44,14 +44,15 @@ function render(pathname){
   const elements={};
   const element=()=>({attributes:{},dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attributes[k]=v}});
   const get=key=>elements[key]??=element();
-  const document={documentElement:element(),body:element(),querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='contact-form'?null:get(`#${id}`),addEventListener(){}};
-  vm.runInNewContext(script,{document,location:{pathname,search:'',hash:''},window:{addEventListener(){}},localStorage:{getItem(){return null}}});
-  return {document,get};
+  const document={documentElement:element(),body:element(),querySelector:get,querySelectorAll:()=>[],getElementById:id=>/form$/.test(id)?null:get(`#${id}`),addEventListener(){}};
+  const {paths,site}=vm.runInNewContext(`${settings}\n${script}\n;({paths,site})`,{document,location:{pathname,search:'',hash:''},window:{addEventListener(){}},localStorage:{getItem(){return null}}});
+  return {document,get,paths,site};
 }
+const PAGES=[...render('/fr/').paths];
 
 function page(locale,name){
   const url=route(locale,name);
-  const {document,get}=render(url);
+  const {document,get,site}=render(url);
   const set=(html,pattern,value)=>swap(html,pattern,(all,before,after)=>before+value+after);
   let html=template;
   html=swap(html,/<html lang="fr" dir="ltr">/,()=>`<html lang="${document.documentElement.lang}" dir="${document.documentElement.dir}">`);
@@ -63,6 +64,12 @@ function page(locale,name){
   for(const code of [...LOCALES,'x-default'])
     html=set(html,new RegExp(`(hreflang="${code}" href=")[^"]*(")`),current+route(code==='x-default'?'fr':code,name));
   html=set(html,/(<a class="skip-link"[^>]*>)[^<]*(<)/,get('.skip-link').textContent);
+  html=set(html,/(<span class="brand-tag">)(<\/span>)/,get('.brand-tag').textContent);
+  if(name.startsWith('formations/')){
+    const course=site[locale].courses[name.slice(11)];
+    const data={'@context':'https://schema.org','@type':'Course',name:course.name,description:course.text,inLanguage:locale,url:current+url,provider:{'@type':'Organization',name:'HANANA VISION',url:current}};
+    html=swap(html,/\n    <script src="\/theme.js">/,all=>`\n    <script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>${all}`);
+  }
   const brand=get('.site-header .brand').attributes;
   html=swap(html,/<a class="brand" href="[^"]*" aria-label="[^"]*">/,()=>`<a class="brand" href="${brand.href}" aria-label="${attr(brand['aria-label'])}">`);
   html=set(html,/(class="icon-button menu-toggle" type="button" aria-label=")[^"]*(")/,attr(get('.menu-toggle').attributes['aria-label']));
@@ -86,7 +93,7 @@ function notFound(){
   html=swap(html,/(class="theme-toggle" type="button" aria-label=")[^"]*/,(all,start)=>`${start}Mode sombre / Dark mode / الوضع الداكن`);
   html=swap(html,/(<main[^>]*>)[\s\S]*(<\/main>)/,(all,open,close)=>open+NOT_FOUND+close);
   html=swap(html,/\n    <footer id="footer"><\/footer>/,()=>'');
-  return swap(html,/\n    <script src="\/app.js" defer><\/script>/,()=>'');
+  return swap(html,/\n    <script src="\/settings.js" defer><\/script>\n    <script src="\/app.js" defer><\/script>/,()=>'');
 }
 
 const links=name=>LOCALES.map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${current}${route(code,name)}"/>`).join('');
@@ -103,4 +110,4 @@ write('app.js',script);
 write('sitemap.xml',sitemap);
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${current}/sitemap.xml\n`);
 if(out!==ROOT)for(const file of ASSETS)fs.cpSync(path.join(ROOT,file),path.join(out,file),{recursive:true});
-console.log(`Built 15 pages for ${address} in ${out}`);
+console.log(`Built ${LOCALES.length*PAGES.length} pages for ${address} in ${out}`);

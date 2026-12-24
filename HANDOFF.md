@@ -8,12 +8,24 @@ This note is for continuing the site in another coding assistant (including Clau
 - The project has its own nested Git repository on branch `main`.
 - The first commit is `3698313` (`Prepare HANANA VISION site for GitHub Pages`).
 - Repository: https://github.com/MdouCyber/mdoucyber.github.io
-- GitHub Pages files are prepared, including a workflow at `.github/workflows/pages.yml` and physical index files for all 15 locale/page routes.
+- GitHub Pages files are prepared, including a workflow at `.github/workflows/pages.yml` and physical index files for all 33 locale/page routes.
 - Site address: https://mdoucyber.github.io/ (repository created by the owner under the MdouCyber account).
 - Live since 2026-12-20. In the repository settings, Pages → Source must stay on "GitHub Actions"; "Deploy from a branch" would publish internal files and skip the tests.
 
+## Training catalogue and home page (added 2026-12-24)
+
+- Source: the owner’s design canvas and brief (`hanana-vision-site-claude-code.zip`). The layout, texts and motion follow it. The brief called its colours provisional until the logo arrived, so navy from the logo is the main colour, gold is the accent, and the design’s teal became blue.
+- The brief suggested Astro and Tailwind. The existing dependency-free site was extended instead, keeping the three languages, dark mode and address.
+- **Staff edit `settings.js`** (on GitHub: open the file, pencil, commit): course prices, durations, session dates, published or not, WhatsApp number, social links, partner names, Formspree id. Publishing rebuilds every page, so nothing else needs running. A mistake fails the tests and leaves the current site online.
+- Course names, descriptions and topics are in the `courses` entries in `app.js`, in three languages.
+- Missing facts read “à confirmer” instead of `[PRIX]` or `[Durée]`. WhatsApp buttons lead to the contact page and social links are hidden until filled in.
+- Still to supply: prices, durations, sessions, detailed programmes, WhatsApp number, social links, a team photo (an illustration holds its place), and validation of the legal page.
+- Decisions the brief reserves for the owner, not made: where sign-ups are stored beyond Formspree, an editing interface, visitor statistics.
+
 ## Files and structure
 
+- `settings.js` — see above.
+- `fonts/` — Inter, Sora and Noto Sans Arabic, served by the site itself (SIL Open Font License).
 - `index.html` — shared HTML shell, fonts, static metadata, language controls, and mount points.
 - `theme.js` — loads before the styles so the light or dark theme is applied without a flash; runs the theme button.
 - `app.js` — all page rendering, the language menu, the phone side menu, localized content, locale switching, preference storage, and the mailto-based contact form.
@@ -32,7 +44,7 @@ This note is for continuing the site in another coding assistant (including Clau
 
 - French (`fr`) is the default.
 - English (`en`) and Arabic (`ar`) are provided in dictionaries in `app.js`.
-- The language button shows only the current language (native name); opening it lists the other two. Below 960px wide, navigation and language move into a side panel opened from the header button.
+- The language button shows only the current language (native name); opening it lists the other two. Below 1040px wide, navigation and language move into a side panel opened from the header button.
 - Selecting a language keeps the visitor on the corresponding page and stores the selection in `localStorage`.
 - At `/`, the site uses the saved selection or French. It does not use IP geolocation.
 - Arabic sets `lang="ar"` and `dir="rtl"`, uses Noto Sans Arabic, and has RTL-specific layout rules. French and English use LTR.
@@ -51,12 +63,12 @@ Open `http://localhost:8000/fr/`. Other routes include `/en/services/` and `/ar/
 
 ## Contact form behavior
 
-The form has two modes, chosen by `FORM_ID` at the top of `app.js`:
+The contact and sign-up forms have two modes, chosen by `formId` in `settings.js`:
 
 - **Empty (current):** it opens the visitor's email application with a message to `hananavisionltd@gmail.com`. The visitor must send it. Nothing is stored.
 - **Formspree form id:** it sends the message directly. Formspree emails it to the company and keeps a copy in its dashboard. If sending fails, the visitor's text is kept and an email link is offered.
 
-To switch on direct sending: create a form at https://formspree.io with the company email, confirm that email, copy the id from `https://formspree.io/f/<id>` into `FORM_ID`, run `node tools/build.js .` and `node --test`, then send a real test message. In the Formspree form settings, restrict the form to the site's domain once it is known. The id is public; never add the account password.
+To switch on direct sending: create a form at https://formspree.io with the company email, confirm that email, copy the id from `https://formspree.io/f/<id>` into `formId` in `settings.js`, run `node tools/build.js .` and `node --test`, then send a real test message. In the Formspree form settings, restrict the form to the site's domain once it is known. The id is public; never add the account password.
 
 Free plan on 2026-12-18: 50 messages a month, with the last 30 days visible in the dashboard.
 
@@ -73,14 +85,15 @@ Do not add a token, password, or other secret to the repository. Use Git Credent
 - Every page is generated with its own language, title, description, canonical address and content. `app.js` keeps them in step when visitors move between pages.
 - The address in the committed files is the GitHub Pages address above.
 - Structured data describes the company using the supplied public email, phones, and city only. It intentionally contains no street address, business hours, ratings, or unsupported claims.
-- Fonts load from Google Fonts, so Arabic/Latin font fallback applies offline. For a low-bandwidth deployment, consider self-hosting properly licensed font files.
+- Fonts are served by the site; no request goes to Google.
 - Logo supplied 2026-12-18. `brand/` holds the full logo with transparent background (`logo-full.png`, and `logo-full-light.png` for dark backgrounds); it is not published. `images/` holds what the site uses: the symbol in navy and light versions and the 1200x630 sharing picture. `favicon.png` is the symbol on a white tile. Brand colours come from the logo: navy `#0b1f4d`, accent `#1c3f9e`, grey `#55565f`.
 
 ## Checks already run
 
-- `node --test`: all 33 tests pass.
+- `node --test`: all 46 tests pass (2026-12-24).
 - A temporary local server returned HTTP 200 for `/fr/`, `/en/services/`, `/ar/contact/`, `/app.js`, and `/sitemap.xml`.
-- The sitemap contains 15 route entries.
+- The sitemap contains 33 route entries.
 - Browser review completed on 2026-12-17: all 15 routes at nine widths from 320 to 1280 px, with no horizontal overflow or wrapped navigation labels. Desktop and mobile screenshots were spot-checked, not taken for every page.
 - That review led to fixes for: Arabic contact page overflow, the header logo always opening French, service links losing their target section, duplicated click handlers, tablet navigation wrapping, Arabic heading fonts and letter spacing, and the invalid-form message never appearing.
-- Not tested: opening a real mail application from the contact form, and the GitHub Actions deployment itself.
+- 2026-12-24: all 33 routes at 13 widths from 320 to 1920 px for overflow; rotating messages, pause button, sign-up validation, side menu and both themes in a browser.
+- Not tested: opening a real mail application from the forms, a real Formspree delivery, and a native-speaker review of the English and Arabic texts.

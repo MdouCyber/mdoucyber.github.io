@@ -11,7 +11,7 @@
 
 - A static site with no database, server code or installed packages.
 - `app.js` holds all text and page layouts. `index.html` is the shared page frame. `styles.css` holds the design.
-- `tools/build.js` runs `app.js` to write 15 complete pages (3 languages x 5 pages), `404.html`, `sitemap.xml` and `robots.txt`. Pages can therefore be read without JavaScript and indexed in their own language.
+- `tools/build.js` runs `settings.js` and `app.js` to write 33 complete pages (3 languages x 11 pages), `404.html`, `sitemap.xml` and `robots.txt`. Pages can therefore be read without JavaScript and indexed in their own language.
 - After editing `app.js` or `index.html`, run `node tools/build.js .`. Do not edit the generated pages by hand.
 
 ## 3. Risks
@@ -22,7 +22,6 @@
 | Visitor has no email application | The form cannot send an enquiry | Direct sending through Formspree is built and needs a form id; phone and email stay visible |
 | Form service down or monthly limit reached | A message is not delivered | The visitor keeps their text and is offered email instead |
 | Email and phone numbers are public | Spam | Accepted: visitors need them. Use the mailbox's spam filter |
-| Google Fonts slow or unavailable | Text appears in a fallback font | The site stays readable; fonts can be hosted with the site later |
 | Languages drift apart after edits | Missing or mixed text | A test fails if a language lacks a field |
 | Publishing account lost | The site cannot be updated | Company should own the account and turn on two-step sign-in |
 
@@ -42,7 +41,7 @@ Possible later: confirmed project profiles.
 
 ## 6. Security
 
-- A content security policy allows only the site's own scripts, Google Fonts styles and font files, and messages to Formspree.
+- A content security policy allows only the site's own scripts, styles and fonts, and messages to Formspree.
 - The site has no accounts, cookies or tracking. The language and theme choices are saved only in the visitor's browser. Once direct sending is on, Formspree receives and keeps contact messages, and the form says so.
 - Only public files are published. Never add passwords or keys to the project.
 - GitHub Pages cannot send custom security headers, so protection against the site being framed by another site is not available there.
