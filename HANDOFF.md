@@ -18,8 +18,8 @@ This note is for continuing the site in another coding assistant (including Clau
 - The brief suggested Astro and Tailwind. The existing dependency-free site was extended instead, keeping the three languages, dark mode and address.
 - **Staff edit `settings.js`** (on GitHub: open the file, pencil, commit): course prices, durations, session dates, published or not, WhatsApp number, social links, partner names, Formspree id. Publishing rebuilds every page, so nothing else needs running. A mistake fails the tests and leaves the current site online.
 - Course names, descriptions and topics are in the `courses` entries in `app.js`, in three languages.
-- Missing facts read “à confirmer” instead of `[PRIX]` or `[Durée]`. WhatsApp buttons lead to the contact page and social links are hidden until filled in.
-- Still to supply: prices, durations, sessions, detailed programmes, WhatsApp number, social links, a team photo (an illustration holds its place), and validation of the legal page.
+- Missing facts read “à confirmer” instead of `[PRIX]` or `[Durée]`. WhatsApp buttons open a chat with +235 65290537 (confirmed by the owner on 2026-12-24); social links are hidden until filled in.
+- Still to supply: prices, durations, sessions, detailed programmes, social links, a team photo (an illustration holds its place), and validation of the legal page.
 - Decisions the brief reserves for the owner, not made: where sign-ups are stored beyond Formspree, an editing interface, visitor statistics.
 
 ## Files and structure

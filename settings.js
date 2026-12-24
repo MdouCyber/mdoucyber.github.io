@@ -7,7 +7,7 @@
 const SETTINGS = {
   // WhatsApp number: digits only, with the country code, for example '23560000000'.
   // While empty, the WhatsApp buttons lead to the contact page instead.
-  whatsapp: '',
+  whatsapp: '23565290537',
 
   // Formspree form id: the part after formspree.io/f/
   // While empty, the forms open the visitor's email application instead.
