@@ -366,15 +366,15 @@ test('WhatsApp and social links appear only once their address is known',()=>{
   assert.match(html,/href="https:\/\/wa\.me\/23500000000\?text=[^"]+"/);assert.ok(html.includes('https://www.facebook.com/x'));assert.ok(!html.includes('LinkedIn</a>'));
 });
 const signup={name:'Test Person',phone:'+235 00000000',email:'',course:'web',session:'',message:'',consent:'on',website:''};
-function openSignup({formId='',fields=signup,reply,valid=true}={}){
-  const els={},calls=[];const el=()=>({dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},addEventListener(){}});
+function openSignup({formId='',whatsapp='',popup=true,locale='fr',fields=signup,reply,valid=true}={}){
+  const els={},calls=[],opened=[];const el=()=>({dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},addEventListener(){}});
   const get=k=>els[k]??=el(),button={disabled:false};
   els['#signup-form']={reportValidity:()=>valid,querySelector:()=>button,reset(){this.wasReset=true}};
-  const ctx={location:{pathname:'/fr/formations/web/',hash:'',search:'',href:''},localStorage:{getItem(){return null}},window:{addEventListener(){},scrollTo(){}},history:{},AbortSignal,
+  const ctx={location:{pathname:`/${locale}/formations/web/`,hash:'',search:'',href:''},localStorage:{getItem(){return null}},window:{addEventListener(){},scrollTo(){},open(url){opened.push(url);return popup?{}:null}},history:{},AbortSignal,
     FormData:class{get(k){return fields[k]??null}},fetch:async(url,options)=>{calls.push(JSON.parse(options.body));if(reply instanceof Error)throw reply;return reply},
     document:{documentElement:el(),body:el(),querySelector:get,querySelectorAll:()=>[],getElementById:id=>['main','footer','nav-links','signup-form','form-status'].includes(id)?get('#'+id):null,addEventListener(){}}};
-  vm.runInNewContext(withFormId(source,formId),ctx);
-  return {ctx,calls,form:els['#signup-form'],button,html:get('#main').innerHTML,status:()=>get('#form-status').textContent||get('#form-status').innerHTML||'',submit:()=>els['#signup-form'].onsubmit({preventDefault(){}})};
+  vm.runInNewContext(withSettings(S=>Object.assign(S,{formId,whatsapp})),ctx);
+  return {ctx,calls,opened,form:els['#signup-form'],button,html:get('#main').innerHTML,status:()=>get('#form-status').textContent||get('#form-status').innerHTML||'',submit:()=>els['#signup-form'].onsubmit({preventDefault(){}})};
 }
 test('the sign-up form asks for name, phone and consent, with email optional',()=>{
   const {html}=openSignup();
@@ -403,4 +403,21 @@ test('fonts come from the site itself',()=>{
 test('all motion is opt-in for people who accept it',()=>{
   const at=css.indexOf('/* Motion */');assert.ok(at>0);
   assert.doesNotMatch(css.slice(0,at),/animation:/);assert.match(css.slice(at),/^\/\* Motion \*\/\n@media\(prefers-reduced-motion:no-preference\)/);
+});
+test('with a WhatsApp number the sign-up opens a chat with the details filled in',async()=>{
+  for(const locale of LOCALES)for(const popup of [true,false]){
+    const c=openSignup({whatsapp:'23500000000',locale,popup,fields:{...signup,message:'Soir & week-end ?'}});await c.submit();
+    assert.equal(c.opened.length,1);const url=new URL(c.opened[0]);
+    assert.equal(url.origin+url.pathname,'https://wa.me/23500000000');
+    const text=url.searchParams.get('text');
+    for(const part of [site[locale].courses.web.name,'Test Person','+235 00000000','Soir & week-end ?'])assert.ok(text.includes(part),`${locale} ${part}`);
+    assert.ok(c.html.includes(site[locale].waNote)&&!c.html.includes(site[locale].formNote),locale);
+    assert.ok(c.status().includes(c.opened[0].replaceAll('&','&amp;'))||c.status().includes(c.opened[0]),'a link to open the chat again');
+    assert.match(c.status(),/mailto:hananavisionltd@gmail\.com/);
+    assert.equal(c.ctx.location.href,'');assert.ok(!c.form.wasReset,'the text is kept until the visitor has sent it');
+  }
+});
+test('a form service takes priority over WhatsApp, and invalid sign-ups open nothing',async()=>{
+  const c=openSignup({whatsapp:'23500000000',formId:'abc123',reply:{ok:true}});await c.submit();assert.equal(c.calls.length,1);assert.equal(c.opened.length,0);
+  for(const o of [{valid:false},{fields:{...signup,website:'x'}}]){const x=openSignup({whatsapp:'23500000000',...o});await x.submit();assert.equal(x.opened.length,0)}
 });

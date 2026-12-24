@@ -65,7 +65,8 @@ Open `http://localhost:8000/fr/`. Other routes include `/en/services/` and `/ar/
 
 The contact and sign-up forms have two modes, chosen by `formId` in `settings.js`:
 
-- **Empty (current):** it opens the visitor's email application with a message to `hananavisionltd@gmail.com`. The visitor must send it. Nothing is stored.
+- **Empty (current), sign-up form:** it opens WhatsApp in a new tab with the course, session, name and phone already written, to the `whatsapp` number in `settings.js`. The visitor must press Send there. Without a number it uses email.
+- **Empty (current), contact form:** it opens the visitor's email application with a message to `hananavisionltd@gmail.com`. The visitor must send it. Nothing is stored.
 - **Formspree form id:** it sends the message directly. Formspree emails it to the company and keeps a copy in its dashboard. If sending fails, the visitor's text is kept and an email link is offered.
 
 To switch on direct sending: create a form at https://formspree.io with the company email, confirm that email, copy the id from `https://formspree.io/f/<id>` into `formId` in `settings.js`, run `node tools/build.js .` and `node --test`, then send a real test message. In the Formspree form settings, restrict the form to the site's domain once it is known. The id is public; never add the account password.

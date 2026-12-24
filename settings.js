@@ -6,11 +6,13 @@
 // Everything in this file is public: never write a password here.
 const SETTINGS = {
   // WhatsApp number: digits only, with the country code, for example '23560000000'.
-  // While empty, the WhatsApp buttons lead to the contact page instead.
+  // Used by the WhatsApp buttons and the course sign-up form.
+  // While empty, the buttons lead to the contact page instead.
   whatsapp: '23565290537',
 
   // Formspree form id: the part after formspree.io/f/
-  // While empty, the forms open the visitor's email application instead.
+  // While empty, sign-ups go through WhatsApp (if a number is set above) and the
+  // contact form opens the visitor's email application.
   formId: '',
 
   // Full addresses, for example 'https://www.facebook.com/...'. Empty ones are not shown.
